@@ -2737,6 +2737,7 @@ const LOCAL = {
     msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
   };
   const MATCH = [
+    [/edit foto|olah foto|gambar/i, "wa-hd", "WA HD / Anti-Pecah", "Di tab Gambar ada banyak alat edit foto: WA HD / Anti-Pecah, Hapus Background, Kompres Foto, Pas Foto, Grid & Kolase, dan Watermark."],
     [/wa|whatsapp|pecah|burik|status|hd/i, "wa-hd", "WA HD / Anti-Pecah", "Untuk upload Status atau Chat WA agar tidak pecah, pakai alat WA HD / Anti-Pecah—bisa untuk foto dan video sekaligus."],
     [/simpan nomor|tanpa simpan|chat wa|kirim wa/i, "wa-direct", "Chat WA Tanpa Simpan", "Kamu bisa langsung kirim chat WhatsApp tanpa menyimpan nomor lewat alat Chat WA Tanpa Simpan."],
     [/invoice|nota|kwitansi|tagihan|struk/i, "invoice", "Buat Invoice / Nota", "Bikin nota atau invoice PDF rapi (lengkap dengan total & salin ringkasan WA) di alat Buat Invoice / Nota."],
@@ -2775,15 +2776,22 @@ const LOCAL = {
       const wait = addMsg("bot", "Mengetik…");
       try {
         const sys = "Kamu adalah Asisten SatSet, asisten ramah berbahasa Indonesia di aplikasi web utilitas file SatSet (fitur: WA HD/Anti-Pecah, Chat WA Tanpa Simpan, Buat Invoice PDF, Kompres/Ubah Format/Hapus BG/Pas Foto/Grid/Kamera Timestamp, Edit/Gabung/Pisah/Kompres/Scan PDF, OCR, Potong Video, MP4 ke MP3, QR, TTD, IPK, Password). Jawab singkat, jelas, dan langsung ke inti (maks 4 kalimat).";
-        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key), {
-          method:"POST", headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({system_instruction:{parts:[{text:sys}]}, contents:[{role:"user", parts:[{text:q}]}]})
-        });
-        const j = await r.json();
-        const ans = j?.candidates?.[0]?.content?.parts?.map(p => p.text).join("").trim();
+        const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.7-flash", "gemini-3.6-flash"];
+        let ans = "", lastErr = "Respons kosong";
+        for(const mdl of models){
+          const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + mdl + ":generateContent?key=" + encodeURIComponent(key), {
+            method:"POST", headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({system_instruction:{parts:[{text:sys}]}, contents:[{role:"user", parts:[{text:q}]}]})
+          });
+          const j = await r.json();
+          ans = j?.candidates?.[0]?.content?.parts?.map(p => p.text).join("").trim() || "";
+          if(ans) break;
+          lastErr = j?.error?.message || "Respons kosong";
+          if(r.status === 401 || r.status === 403) break;
+        }
         wait.remove();
         if(ans) return addMsg("bot", ans, acts);
-        throw new Error(j?.error?.message || "Respons kosong");
+        throw new Error(lastErr);
       } catch(err){
         wait.remove();
         addMsg("bot", (hits[0] ? hits[0][2] : "Koneksi Gemini gagal (" + (err.message || "cek API key") + "). Coba ketik nama alat yang kamu cari."), acts);
