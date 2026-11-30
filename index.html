@@ -194,6 +194,32 @@ body.reveal #main,body.reveal .tabbar{opacity:1;transform:none;transition:opacit
 @keyframes sp-up{from{opacity:0;transform:translateY(110%)}to{opacity:1;transform:none}}
 @keyframes sp-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes sp-dot{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.9;transform:scale(1)}}
+.invrow{display:grid;grid-template-columns:minmax(0,1fr) 56px 104px 30px;gap:6px;align-items:center;padding:6px 8px 6px 12px}
+.invrow input{border:0;background:var(--card2);border-radius:8px;padding:8px;font-size:15px;width:100%}
+.invrow+.invrow{border-top:.5px solid var(--sep)}
+.aibub{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:20;width:54px;height:54px;border-radius:50%;border:0;
+  background:var(--blue);color:#fff;box-shadow:0 6px 20px rgba(0,122,255,.42);display:grid;place-items:center;cursor:pointer;transition:transform .18s}
+.aibub:active{transform:scale(.92)}
+.aibub svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.aipanel{position:fixed;right:12px;left:12px;bottom:calc(134px + env(safe-area-inset-bottom));max-width:400px;margin-left:auto;z-index:21;
+  background:var(--card);border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.28);border:.5px solid var(--sep);display:flex;flex-direction:column;
+  max-height:min(70vh,520px);overflow:hidden;animation:push .18s ease-out}
+.aihdr{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:.5px solid var(--sep);background:var(--bar)}
+.aihdr b{font-size:15px;flex:1}
+.aitag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--fill);color:var(--sub);font-weight:600}
+.aitag.on{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.aicfg{padding:10px 12px;border-bottom:.5px solid var(--sep);background:var(--card2);font-size:13px}
+.aicfg input{width:100%;border:0;background:var(--card);border-radius:8px;padding:8px 10px;font-size:14px;margin:6px 0}
+.aimsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.aimsg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.aimsg.bot{align-self:flex-start;background:var(--card2);color:var(--ink);border-bottom-left-radius:4px}
+.aimsg.usr{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.aiacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.aichip{border:0;background:var(--card);color:var(--blue);border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.aichips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+.aichips button{border:0;background:var(--fill);color:var(--ink);border-radius:99px;padding:5px 10px;font-size:12px;cursor:pointer}
+.aiinbar{display:flex;gap:6px;padding:8px 10px;border-top:.5px solid var(--sep);background:var(--card)}
+.aiinbar input{flex:1;border:0;background:var(--card2);border-radius:99px;padding:8px 14px;font-size:15px;outline:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (prefers-reduced-motion:reduce){#splash .bolt{fill-opacity:1;stroke-dashoffset:0}}
 </style>
@@ -213,6 +239,25 @@ body.reveal #main,body.reveal .tabbar{opacity:1;transform:none;transition:opacit
 </div>
 <main id="main"></main>
 <nav class="tabbar" id="tabbar"></nav>
+<button class="aibub" id="aibub" type="button" aria-label="Asisten AI SatSet"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM5 17l1 2.2L8.2 20 6 21l-1 2-1-2-2.2-1L4 19.2zM19 15l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z"/></svg></button>
+<section class="aipanel hide" id="aipanel" aria-label="Asisten AI SatSet">
+  <div class="aihdr"><b>Asisten SatSet</b><span class="aitag" id="aitag">Lokal</span>
+    <button class="mini" id="aiscfgbtn" type="button" aria-label="Pengaturan AI">⚙️</button>
+    <button class="mini" id="aiclose" type="button" aria-label="Tutup">✕</button></div>
+  <div class="aicfg hide" id="aicfg">
+    <div><b>Gemini API Key (Opsional)</b> — isi agar asisten bisa jawab bebas pakai AI. Tanpa key, asisten lokal tetap aktif untuk cari alat &amp; panduan SatSet.</div>
+    <input type="password" id="aikey" placeholder="Tempel Gemini API Key (AIza…)" autocomplete="off">
+    <div style="display:flex;gap:6px"><button class="pill" id="aikeysave" type="button">Simpan</button><button class="mini red" id="aikeydel" type="button">Hapus Key</button></div>
+  </div>
+  <div class="aimsgs" id="aimsgs"></div>
+  <div class="aichips" id="aichips">
+    <button type="button" data-q="Upload WA biar tidak pecah">WA Anti-Pecah</button>
+    <button type="button" data-q="Chat WA tanpa simpan nomor">Chat WA</button>
+    <button type="button" data-q="Buat invoice atau nota PDF">Buat Invoice</button>
+    <button type="button" data-q="Gabung atau kompres PDF">Alat PDF</button>
+  </div>
+  <form class="aiinbar" id="aiform"><input id="aiin" placeholder="Tanya atau cari alat SatSet…" autocomplete="off"><button class="pill" type="submit">Kirim</button></form>
+</section>
 
 <script>
 {
@@ -268,7 +313,9 @@ const P = {
   id:"M4 5h16v14H4zM9 8a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5.5 16.5c.6-1.8 2-2.7 3.5-2.7s2.9.9 3.5 2.7M14 9h4M14 13h4", stamp:"M5 20h14M6 16h12l-1-4H7zM10 12V8a2 2 0 1 1 4 0v4", frame:"M4 4h16v16H4zM4 9h16M9 4v5M15 4v5",
   count:"M4 7h4M6 5v4M4 17h4M14 6h6M14 12h6M14 18h6", edit:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
   cut:"M12 3c-3 0-5 2.5-5 5.5S9 13 9 15v1h6v-1c0-2 2-3.5 2-6.5S15 3 12 3zM9 19h6M10 22h4", sheet:"M4 4h16v16H4zM4 10h16M4 15h16M10 4v16", slide:"M3 4h18v12H3zM12 16v4M8 20h8",
-  wa:"M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3zM8 10v4m2-4v4m-2-2h2m3-2v4h1.2a2 2 0 0 0 0-4z"
+  wa:"M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3zM8 10v4m2-4v4m-2-2h2m3-2v4h1.2a2 2 0 0 0 0-4z",
+  chat:"M4 5h16v11H8l-4 4zM8 10h8M8 13h5",
+  inv:"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4"
 };
 const svg = k => `<svg viewBox="0 0 24 24"><path d="${P[k]}"/></svg>`;
 const chev = '<svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -341,6 +388,7 @@ const TOOLS = [
   {id:"foto-pdf-g", tab:"gambar", title:"Foto ke PDF", sub:"Gabung beberapa foto jadi 1 PDF", icon:"pdf", color:"#ff3b30", link:"foto-pdf"},
 
   // DOKUMEN
+  {id:"invoice", tab:"dokumen", title:"Buat Invoice / Nota", sub:"Nota & invoice PDF rapi siap kirim ke WA", icon:"inv", color:"#34c759", custom:"invoice"},
   {id:"edit-pdf-d", tab:"dokumen", title:"Edit PDF", sub:"Tambah teks, tutup tulisan, stabilo, coret, TTD", icon:"edit", color:"#ff3b30", link:"edit-pdf"},
   {id:"scan", tab:"dokumen", title:"Scan Dokumen", sub:"Foto kertas jadi PDF rapi seperti hasil scanner", icon:"scan", color:"#007aff", custom:"scan"},
   {id:"ocr", tab:"dokumen", title:"Teks dari Gambar", sub:"Salin tulisan dari foto/screenshot (OCR)", icon:"ocr", color:"#af52de", custom:"ocr"},
@@ -389,6 +437,8 @@ const TOOLS = [
      {name:"page", label:"Ukuran halaman", type:"seg", choices:[["a4","A4"],["fit","Sesuai foto"]], def:"a4"}]},
 
   // ALAT
+  {id:"wa-direct", tab:"alat", title:"Chat WA Tanpa Simpan", sub:"Kirim pesan WhatsApp tanpa perlu simpan nomor", icon:"chat", color:"#25d366", custom:"wadirect"},
+  {id:"invoice-a", tab:"alat", title:"Buat Invoice / Nota", sub:"Nota & invoice PDF rapi siap kirim ke pelanggan", icon:"inv", color:"#34c759", link:"invoice"},
   {id:"kamera-ts-a", tab:"alat", title:"Kamera Timestamp", sub:"Bukti foto absen & laporan lapangan", icon:"camera", color:"#ff9500", link:"kamera-timestamp"},
   {id:"hitung-kata", tab:"alat", title:"Penghitung Kata", sub:"Kata, karakter, waktu baca", icon:"count", color:"#007aff", custom:"words"},
   {id:"ubah-huruf", tab:"alat", title:"Ubah Huruf", sub:"KAPITAL, kecil, Judul, Kalimat", icon:"text", color:"#5856d6", custom:"case"},
@@ -971,6 +1021,264 @@ const CUSTOM = {
           }, {video:v, start:0, dur:maxLen, audio:val("wavsnd") === "1", bps, onProg:p => prog($("#bar"), Math.round(p * 100))});
           addResult(blob, `SatSet_${wavName}_WA_${val("wavpre")}.${REC_EXT}`, wavSize);
           toast(m, "ok", `Selesai (${c.width}×${c.height}, ${kb(blob.size)}). Ketuk Simpan → Simpan Video.`);
+        } catch(err){ toast(m, "err", netErr(err)); }
+        finally { btn.disabled = false; prog($("#bar"), null); }
+      };
+    }
+  },
+
+  // ---------- CHAT WA TANPA SIMPAN NOMOR
+  wadirect:{
+    html:() => `<div class="hdr">Kode negara</div>
+      <div class="group">${segHTML("wacc", [["62","+62 ID"],["60","+60 MY"],["65","+65 SG"],["","Bebas"]], "62")}</div>
+      <div class="hdr">Nomor WhatsApp</div>
+      <div class="group"><div class="field"><input id="wadnum" type="tel" inputmode="tel" placeholder="mis. 081234567890" autocomplete="off"><button class="pill" id="wadpaste" type="button">Tempel</button></div></div>
+      <div class="hdr">Pesan (opsional)</div>
+      <div class="group"><textarea id="wadmsg" style="min-height:100px" placeholder="Tulis pesan pembuka (boleh kosong)…"></textarea></div>
+      <div class="eopt" id="wadtpl" style="margin-top:8px">
+        <button type="button" class="tgl" data-t="Halo kak, izin konfirmasi ya.">Konfirmasi</button>
+        <button type="button" class="tgl" data-t="Halo kak, apakah masih tersedia?">Tanya stok</button>
+        <button type="button" class="tgl" data-t="Halo kak, berikut bukti transfernya ya:">Kirim bukti</button>
+      </div>
+      <button class="btn" id="wadgo" type="button">Buka Chat WhatsApp</button>
+      <button class="btn sec" id="wadcopy" type="button">Salin Link WA</button>
+      <div class="toast" id="msg"></div>
+      <div id="wadhist"></div>
+      <p class="foot">Nomor otomatis diformat ke kode negara (awalan 0 diganti kode negara). Riwayat tersimpan hanya di HP-mu.</p>`,
+    bind(){
+      const root = $("#main"), m = $("#msg");
+      bindSegs(root);
+      const formatNum = () => {
+        const cc = segVal(root, "wacc");
+        let n = $("#wadnum").value.replace(/\D/g, "");
+        if(!n) return "";
+        if(cc){
+          if(n.startsWith("0")) n = cc + n.slice(1);
+          else if(!n.startsWith(cc) && n.length <= 12) n = cc + n;
+        }
+        return n;
+      };
+      const buildUrl = () => {
+        const n = formatNum();
+        if(!n || n.length < 8) return "";
+        const txt = $("#wadmsg").value.trim();
+        return `https://wa.me/${n}${txt ? "?text=" + encodeURIComponent(txt) : ""}`;
+      };
+      const renderHist = () => {
+        const h = store.get("wahist", []);
+        const box = $("#wadhist");
+        if(!h.length){ box.innerHTML = ""; return; }
+        box.innerHTML = `<div class="hdr">Terakhir dihubungi</div><div class="group">${h.map((x, i) => `<div class="cell">
+          <div class="grow" data-use="${i}" style="cursor:pointer">+${esc(x.n)}${x.m ? `<small>${esc(x.m.slice(0, 48))}</small>` : ""}</div>
+          <button class="pill" data-open="${i}" type="button">Chat</button>
+          <button class="mini red" data-del="${i}" type="button" aria-label="Hapus">✕</button></div>`).join("")}</div>`;
+        box.onclick = e => {
+          const b = e.target.closest("[data-use],[data-open],[data-del]"); if(!b) return;
+          const h2 = store.get("wahist", []);
+          if(b.dataset.del !== undefined){ h2.splice(+b.dataset.del, 1); store.set("wahist", h2); renderHist(); return; }
+          const item = h2[+(b.dataset.use ?? b.dataset.open)]; if(!item) return;
+          $("#wadnum").value = item.n; $("#wadmsg").value = item.m || "";
+          if(b.dataset.open !== undefined) window.open(`https://wa.me/${item.n}${item.m ? "?text=" + encodeURIComponent(item.m) : ""}`, "_blank", "noopener");
+        };
+      };
+      const saveHist = (n, txt) => {
+        let h = store.get("wahist", []).filter(x => x.n !== n);
+        h.unshift({n, m:txt}); store.set("wahist", h.slice(0, 6)); renderHist();
+      };
+      $("#wadpaste").onclick = async () => {
+        try { $("#wadnum").value = (await navigator.clipboard.readText()).trim(); }
+        catch { $("#wadnum").focus(); toast(m, "err", "Ketuk lama kolom nomor, lalu pilih Tempel."); }
+      };
+      $("#wadtpl").onclick = e => { const b = e.target.closest("[data-t]"); if(b){ $("#wadmsg").value = b.dataset.t; } };
+      $("#wadgo").onclick = () => {
+        const u = buildUrl(); if(!u) return toast(m, "err", "Masukkan nomor WhatsApp yang valid (minimal 8 digit).");
+        saveHist(formatNum(), $("#wadmsg").value.trim());
+        hideToast(m);
+        window.open(u, "_blank", "noopener");
+      };
+      $("#wadcopy").onclick = e => {
+        const u = buildUrl(); if(!u) return toast(m, "err", "Masukkan nomor WhatsApp dulu.");
+        copyText(u, e.target);
+      };
+      renderHist();
+    }
+  },
+
+  // ---------- BUAT INVOICE / NOTA PDF
+  invoice:{
+    html:() => {
+      const today = new Date().toISOString().slice(0, 10);
+      return `<div class="hdr">Usaha / Pengirim</div>
+      <div class="group">
+        <div class="field"><label for="ivshop">Nama</label><input id="ivshop" placeholder="Nama toko / usaha / kamu" style="text-align:right"></div>
+        <div class="field" style="border-top:.5px solid var(--sep)"><label for="ivphone">Kontak</label><input id="ivphone" placeholder="No. WA / alamat (opsional)" style="text-align:right"></div>
+      </div>
+      <div class="hdr">Pelanggan &amp; Nota</div>
+      <div class="group">
+        <div class="field"><label for="ivcust">Kepada</label><input id="ivcust" placeholder="Nama pelanggan / instansi" style="text-align:right"></div>
+        <div class="field" style="border-top:.5px solid var(--sep)"><label for="ivno">No. Nota</label><input id="ivno" placeholder="INV-001" style="text-align:right"></div>
+        <div class="field" style="border-top:.5px solid var(--sep)"><label for="ivdate">Tanggal</label><input id="ivdate" type="date" value="${today}" style="text-align:right"></div>
+      </div>
+      <div class="hdr">Status pembayaran</div>
+      <div class="group">${segHTML("ivstat", [["BELUM LUNAS","Belum Lunas"],["LUNAS","Lunas"],["DP","DP"]], "BELUM LUNAS")}</div>
+      <div class="hdr">Daftar barang / jasa · Qty · Harga (Rp)</div>
+      <div class="group" id="ivrows"></div>
+      <div class="group" style="margin-top:8px"><button class="cell" id="ivadd" type="button"><span class="grow" style="color:var(--blue)">+ Tambah item</span></button></div>
+      <div class="hdr">Diskon &amp; pajak (opsional)</div>
+      <div class="group">
+        <div class="field"><label for="ivdisc">Diskon (Rp)</label><input id="ivdisc" type="number" inputmode="numeric" min="0" value="0" style="text-align:right"></div>
+        <div class="field" style="border-top:.5px solid var(--sep)"><label for="ivtax">Pajak / PPN (%)</label><input id="ivtax" type="number" inputmode="decimal" min="0" max="100" value="0" style="text-align:right"></div>
+      </div>
+      <div class="hdr">Catatan / info pembayaran</div>
+      <div class="group"><textarea id="ivnote" style="min-height:80px" placeholder="mis. Transfer BCA 1234567890 a.n. Nama Kamu · Terima kasih!"></textarea></div>
+      <div class="hdr">Total</div>
+      <div class="group"><div class="big" id="ivtot" style="font-size:32px">Rp 0</div><div class="bigsub" id="ivsub">Isi daftar barang atau jasa</div></div>
+      <button class="btn" id="ivpdf" type="button">Buat Invoice PDF</button>
+      <button class="btn sec" id="ivwa" type="button">Salin Ringkasan untuk WA</button>
+      <div class="prog" id="bar"><i></i></div><div class="toast" id="msg"></div><div id="out"></div>
+      <p class="foot">Info usaha &amp; rekening otomatis tersimpan di HP-mu supaya tinggal isi pelanggan dan item saat bikin nota berikutnya.</p>`;
+    },
+    bind(){
+      const root = $("#main"), m = $("#msg");
+      const rp = n => "Rp " + Math.round(n || 0).toLocaleString("id-ID");
+      const defNo = () => "INV-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-01";
+      const saved = store.get("invoice", {shop:"", phone:"", cust:"", no:defNo(), date:new Date().toISOString().slice(0, 10), stat:"BELUM LUNAS", disc:0, tax:0, note:"", items:[{n:"", q:1, p:0}]});
+      $("#ivshop").value = saved.shop || ""; $("#ivphone").value = saved.phone || ""; $("#ivcust").value = saved.cust || "";
+      $("#ivno").value = saved.no || defNo(); $("#ivdate").value = saved.date || new Date().toISOString().slice(0, 10);
+      $("#ivdisc").value = saved.disc || 0; $("#ivtax").value = saved.tax || 0; $("#ivnote").value = saved.note || "";
+      root.querySelectorAll('[data-seg="ivstat"] button').forEach(b => b.classList.toggle("on", b.dataset.v === (saved.stat || "BELUM LUNAS")));
+      let items = Array.isArray(saved.items) && saved.items.length ? saved.items : [{n:"", q:1, p:0}];
+
+      const state = () => ({shop:$("#ivshop").value.trim(), phone:$("#ivphone").value.trim(), cust:$("#ivcust").value.trim(),
+        no:$("#ivno").value.trim() || defNo(), date:$("#ivdate").value, stat:segVal(root, "ivstat") || "BELUM LUNAS",
+        disc:Math.max(0, +$("#ivdisc").value || 0), tax:Math.max(0, +$("#ivtax").value || 0), note:$("#ivnote").value.trim(), items});
+
+      const calc = () => {
+        const s = state();
+        const sub = items.reduce((a, it) => a + (Math.max(0, +it.q || 0) * Math.max(0, +it.p || 0)), 0);
+        const afterDisc = Math.max(0, sub - s.disc);
+        const taxAmt = afterDisc * (s.tax / 100);
+        const total = afterDisc + taxAmt;
+        $("#ivtot").textContent = rp(total);
+        const parts = [`Subtotal ${rp(sub)}`];
+        if(s.disc > 0) parts.push(`Diskon -${rp(s.disc)}`);
+        if(s.tax > 0) parts.push(`Pajak ${s.tax}% (${rp(taxAmt)})`);
+        $("#ivsub").textContent = parts.join(" · ");
+        store.set("invoice", s);
+        return {s, sub, taxAmt, total};
+      };
+
+      const draw = () => {
+        $("#ivrows").innerHTML = items.map((it, i) => `<div class="invrow">
+          <input data-k="n" data-i="${i}" value="${esc(it.n)}" placeholder="Nama barang / jasa" aria-label="Nama item">
+          <input data-k="q" data-i="${i}" type="number" inputmode="numeric" min="1" value="${esc(it.q)}" aria-label="Jumlah">
+          <input data-k="p" data-i="${i}" type="number" inputmode="numeric" min="0" value="${esc(it.p || "")}" placeholder="Harga" aria-label="Harga satuan">
+          <button class="mini red" data-del="${i}" type="button" aria-label="Hapus">✕</button></div>`).join("");
+        calc();
+      };
+      bindSegs(root, calc);
+      ["#ivshop","#ivphone","#ivcust","#ivno","#ivdate","#ivdisc","#ivtax","#ivnote"].forEach(id => $(id).oninput = calc);
+      $("#ivrows").oninput = e => { const el = e.target; if(el.dataset.i === undefined) return; items[+el.dataset.i][el.dataset.k] = el.value; calc(); };
+      $("#ivrows").onclick = e => { const b = e.target.closest("[data-del]"); if(!b) return; items.splice(+b.dataset.del, 1); if(!items.length) items.push({n:"", q:1, p:0}); draw(); };
+      $("#ivadd").onclick = () => { items.push({n:"", q:1, p:0}); draw(); };
+      draw();
+
+      $("#ivwa").onclick = e => {
+        const {s, sub, taxAmt, total} = calc();
+        const valid = items.filter(it => (it.n || "").trim() || (+it.p || 0) > 0);
+        if(!valid.length) return toast(m, "err", "Isi minimal 1 item dulu.");
+        const lines = [
+          `*INVOICE ${s.no}*`,
+          s.shop ? `Dari: ${s.shop}${s.phone ? " (" + s.phone + ")" : ""}` : "",
+          s.cust ? `Kepada: ${s.cust}` : "",
+          `Tanggal: ${s.date} · Status: *${s.stat}*`,
+          "",
+          ...valid.map((it, i) => `${i + 1}. ${it.n || "Item"} (${+it.q || 1}× ${rp(+it.p || 0)}) = ${rp((+it.q || 1) * (+it.p || 0))}`),
+          "",
+          s.disc > 0 ? `Subtotal: ${rp(sub)}\nDiskon: -${rp(s.disc)}` : "",
+          s.tax > 0 ? `Pajak (${s.tax}%): ${rp(taxAmt)}` : "",
+          `*TOTAL: ${rp(total)}*`,
+          s.note ? `\n${s.note}` : ""
+        ].filter(Boolean).join("\n");
+        copyText(lines, e.target);
+      };
+
+      $("#ivpdf").onclick = async () => {
+        const {s, sub, taxAmt, total} = calc();
+        const valid = items.filter(it => (it.n || "").trim() || (+it.p || 0) > 0);
+        if(!valid.length) return toast(m, "err", "Isi minimal 1 barang atau jasa dulu.");
+        const btn = $("#ivpdf"); btn.disabled = true; prog($("#bar"), -1); toast(m, "info", "Membuat Invoice PDF…");
+        results.length = 0; $("#out").innerHTML = "";
+        try {
+          const {PDFDocument, StandardFonts, rgb} = await PDFL();
+          const d = await PDFDocument.create();
+          const fReg = await d.embedFont(StandardFonts.Helvetica), fBold = await d.embedFont(StandardFonts.HelveticaBold);
+          const W = 595.28, H = 841.89, M = 44;
+          let p = d.addPage([W, H]);
+          const drawR = (txt, xRight, y, size, font, color) => {
+            const t = safe(txt), w = font.widthOfTextAtSize(t, size);
+            p.drawText(t, {x:xRight - w, y, size, font, color});
+          };
+          // Header banner
+          p.drawRectangle({x:0, y:H - 96, width:W, height:96, color:rgb(0, .48, 1)});
+          p.drawText(safe(s.shop || "INVOICE"), {x:M, y:H - 46, size:20, font:fBold, color:rgb(1, 1, 1)});
+          if(s.phone) p.drawText(safe(s.phone).slice(0, 75), {x:M, y:H - 68, size:10, font:fReg, color:rgb(.88, .94, 1)});
+          drawR("INVOICE", W - M, H - 44, 22, fBold, rgb(1, 1, 1));
+          drawR(s.no, W - M, H - 64, 11, fReg, rgb(.9, .95, 1));
+
+          // Meta block
+          let y = H - 128;
+          p.drawText("KEPADA:", {x:M, y, size:9, font:fBold, color:rgb(.45, .45, .48)});
+          p.drawText(safe(s.cust || "Pelanggan"), {x:M, y:y - 16, size:13, font:fBold, color:rgb(.1, .1, .12)});
+          drawR("Tanggal: " + s.date, W - M, y, 10, fReg, rgb(.25, .25, .28));
+          const stCol = s.stat === "LUNAS" ? rgb(.15, .65, .28) : s.stat === "DP" ? rgb(.9, .52, 0) : rgb(.85, .2, .18);
+          drawR("Status: " + s.stat, W - M, y - 16, 11, fBold, stCol);
+
+          // Table header
+          y -= 48;
+          p.drawRectangle({x:M, y:y - 6, width:W - 2 * M, height:24, color:rgb(.95, .95, .97)});
+          p.drawText("Item", {x:M + 8, y:y + 2, size:10, font:fBold, color:rgb(.2, .2, .24)});
+          drawR("Qty", W - M - 205, y + 2, 10, fBold, rgb(.2, .2, .24));
+          drawR("Harga", W - M - 105, y + 2, 10, fBold, rgb(.2, .2, .24));
+          drawR("Subtotal", W - M - 8, y + 2, 10, fBold, rgb(.2, .2, .24));
+          y -= 26;
+
+          for(let i = 0; i < valid.length; i++){
+            if(y < 130){ p = d.addPage([W, H]); y = H - 60; }
+            const it = valid[i], q = Math.max(0, +it.q || 0), pr = Math.max(0, +it.p || 0), subIt = q * pr;
+            p.drawText(safe((i + 1) + ". " + (it.n || "Item")).slice(0, 48), {x:M + 8, y, size:10.5, font:fReg, color:rgb(.1, .1, .12)});
+            drawR(String(q), W - M - 205, y, 10.5, fReg, rgb(.1, .1, .12));
+            drawR(rp(pr), W - M - 105, y, 10.5, fReg, rgb(.1, .1, .12));
+            drawR(rp(subIt), W - M - 8, y, 10.5, fBold, rgb(.1, .1, .12));
+            p.drawLine({start:{x:M, y:y - 8}, end:{x:W - M, y:y - 8}, thickness:.5, color:rgb(.86, .86, .89)});
+            y -= 24;
+          }
+
+          // Totals
+          y -= 8;
+          const sumX = W - M - 210;
+          p.drawText("Subtotal", {x:sumX, y, size:10.5, font:fReg, color:rgb(.35, .35, .4)});
+          drawR(rp(sub), W - M - 8, y, 10.5, fReg, rgb(.1, .1, .12));
+          if(s.disc > 0){ y -= 18; p.drawText("Diskon", {x:sumX, y, size:10.5, font:fReg, color:rgb(.35, .35, .4)}); drawR("-" + rp(s.disc), W - M - 8, y, 10.5, fReg, rgb(.85, .2, .18)); }
+          if(s.tax > 0){ y -= 18; p.drawText(`Pajak (${s.tax}%)`, {x:sumX, y, size:10.5, font:fReg, color:rgb(.35, .35, .4)}); drawR(rp(taxAmt), W - M - 8, y, 10.5, fReg, rgb(.1, .1, .12)); }
+          y -= 28;
+          p.drawRectangle({x:sumX - 10, y:y - 8, width:W - M - sumX + 10, height:30, color:rgb(.94, .97, 1)});
+          p.drawText("TOTAL", {x:sumX, y:y + 3, size:12, font:fBold, color:rgb(0, .42, .9)});
+          drawR(rp(total), W - M - 8, y + 3, 13, fBold, rgb(0, .42, .9));
+
+          if(s.note){
+            y -= 42;
+            p.drawText("Catatan:", {x:M, y, size:10, font:fBold, color:rgb(.35, .35, .4)});
+            y -= 15;
+            for(const ln of safe(s.note).split(/\r?\n/).slice(0, 6)){
+              p.drawText(ln.slice(0, 88), {x:M, y, size:10, font:fReg, color:rgb(.2, .2, .24)});
+              y -= 14;
+            }
+          }
+          p.drawText("Dibuat dengan SatSet", {x:M, y:26, size:8.5, font:fReg, color:rgb(.55, .55, .58)});
+
+          addResult(await pdfOut(d), `SatSet_${stem(s.no)}.pdf`);
+          toast(m, "ok", "Invoice PDF siap. Ketuk Simpan untuk mengirim ke WA.");
         } catch(err){ toast(m, "err", netErr(err)); }
         finally { btn.disabled = false; prog($("#bar"), null); }
       };
@@ -2404,6 +2712,105 @@ const LOCAL = {
     return pdfImages(f, v.format === "png" ? "png" : "jpg", {low:96, medium:150, high:220}[v.quality] || 150);
   }
 };
+
+// ---------- AI ASISTEN BUBBLE (Lokal pintar + opsional Gemini API Key)
+(() => {
+  const bub = $("#aibub"), pan = $("#aipanel"), msgs = $("#aimsgs"), inp = $("#aiin"), cfg = $("#aicfg"), tag = $("#aitag");
+  if(!bub || !pan) return;
+  const syncKey = () => {
+    const k = store.get("ai_key", "");
+    $("#aikey").value = k;
+    tag.textContent = k ? "Gemini AI" : "Lokal";
+    tag.classList.toggle("on", !!k);
+  };
+  const addMsg = (who, text, actions = []) => {
+    const d = document.createElement("div"); d.className = "aimsg " + who; d.textContent = text;
+    if(actions.length){
+      const row = document.createElement("div"); row.className = "aiacts";
+      for(const [id, lbl] of actions){
+        const b = document.createElement("button"); b.type = "button"; b.className = "aichip"; b.textContent = lbl + " →";
+        b.onclick = () => { pan.classList.add("hide"); go(id); };
+        row.appendChild(b);
+      }
+      d.appendChild(row);
+    }
+    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
+  };
+  const MATCH = [
+    [/wa|whatsapp|pecah|burik|status|hd/i, "wa-hd", "WA HD / Anti-Pecah", "Untuk upload Status atau Chat WA agar tidak pecah, pakai alat WA HD / Anti-Pecah—bisa untuk foto dan video sekaligus."],
+    [/simpan nomor|tanpa simpan|chat wa|kirim wa/i, "wa-direct", "Chat WA Tanpa Simpan", "Kamu bisa langsung kirim chat WhatsApp tanpa menyimpan nomor lewat alat Chat WA Tanpa Simpan."],
+    [/invoice|nota|kwitansi|tagihan|struk/i, "invoice", "Buat Invoice / Nota", "Bikin nota atau invoice PDF rapi (lengkap dengan total & salin ringkasan WA) di alat Buat Invoice / Nota."],
+    [/hapus bg|background|latar|transparan/i, "hapus-bg", "Hapus Background", "Gunakan Hapus Background (AI) untuk menghapus latar foto atau menggantinya jadi merah/biru/putih."],
+    [/pas foto|ktp|ijazah|3x4|4x6/i, "pas-foto", "Pas Foto", "Untuk pas foto 2×3, 3×4, atau 4×6 berlatar merah/biru plus lembar cetak 4R, pakai alat Pas Foto."],
+    [/kompres foto|perkecil foto|ukuran kb/i, "kompres-foto", "Kompres Foto", "Gunakan Kompres Foto untuk mengecilkan ukuran file (ada batas target ≤100 KB sampai ≤1 MB untuk formulir)."],
+    [/format|heic|webp|png|jpg/i, "ubah-format", "Ubah Format Gambar", "Ubah HEIC, PNG, JPG, WEBP, BMP, ICO, atau PDF lewat alat Ubah Format Gambar."],
+    [/perbesar|upscale|resolusi/i, "perbesar", "Perbesar Resolusi", "Perbesar foto 2× atau 4× dengan penajaman lewat alat Perbesar Resolusi."],
+    [/grid|kolase|instagram|ig/i, "foto-grid", "Grid & Kolase", "Pecah foto/video jadi grid IG atau gabung kolase di alat Grid & Kolase."],
+    [/timestamp|absen|gps|lokasi/i, "kamera-timestamp", "Kamera Timestamp", "Ambil foto bukti lengkap dengan jam akurat internet, alamat, dan GPS di Kamera Timestamp."],
+    [/scan|kertas|scanner/i, "scan", "Scan Dokumen", "Ubah foto kertas/dokumen jadi hasil scan lurus dan bersih di alat Scan Dokumen."],
+    [/ocr|baca teks|teks dari gambar/i, "ocr", "Teks dari Gambar", "Salin tulisan dari foto atau screenshot menggunakan alat Teks dari Gambar (OCR)."],
+    [/edit pdf|ttd.*pdf|stabilo/i, "edit-pdf", "Edit PDF", "Tambah teks, tutup tulisan, stabilo, coret, atau tempel TTD langsung di alat Edit PDF."],
+    [/gabung pdf|merge/i, "gabung-pdf", "Gabung PDF", "Satukan beberapa PDF atau foto sekaligus di alat Gabung PDF."],
+    [/pisah pdf|ambil halaman|split/i, "pisah-pdf", "Pisah / Ambil Halaman", "Ambil halaman tertentu atau pecah PDF per halaman di alat Pisah / Ambil Halaman."],
+    [/kompres pdf|kecilkan pdf/i, "kompres-pdf", "Kompres PDF", "Perkecil ukuran PDF untuk upload atau email lewat alat Kompres PDF."],
+    [/foto.*pdf|pdf.*foto|gambar.*pdf/i, "foto-pdf", "Foto ke PDF", "Gabung foto jadi 1 file PDF lewat alat Foto ke PDF."],
+    [/potong video|kompres video/i, "potong-video", "Potong & Kompres Video", "Potong durasi dan kecilkan ukuran video di alat Potong & Kompres Video."],
+    [/mp3|audio|musik/i, "mp4-mp3", "Ubah MP4 ke MP3", "Ambil audio MP3 dari file video di alat Ubah MP4 ke MP3."],
+    [/qr|barcode/i, "qr", "Buat QR Code", "Buat QR Code untuk link, nomor WA, atau WiFi di alat Buat QR Code."],
+    [/ttd|tanda tangan/i, "ttd", "Tanda Tangan Digital", "Gambar tanda tangan PNG transparan di alat Tanda Tangan Digital."],
+    [/ipk|ips|sks|nilai/i, "ipk", "Kalkulator IPK / IPS", "Hitung IPK dan IPS semester di alat Kalkulator IPK / IPS."],
+    [/password|sandi/i, "password", "Pembuat Password", "Buat password acak yang kuat di alat Pembuat Password."],
+    [/kata|karakter|huruf|kapital/i, "hitung-kata", "Penghitung Kata", "Hitung jumlah kata/karakter atau ubah huruf kapital di tab Alat."],
+    [/download|unduh|tiktok|youtube|ig|fb/i, "unduh", "Tab Unduh", "Untuk download video MP4/MP3 di iPhone lewat a-Shell, buka tab Unduh."]
+  ];
+  const findMatches = q => {
+    const out = [];
+    for(const [re, id, lbl, desc] of MATCH) if(re.test(q) && !out.some(x => x[0] === id)) out.push([id, lbl, desc]);
+    return out.slice(0, 3);
+  };
+  async function reply(q){
+    const hits = findMatches(q), acts = hits.map(([id, lbl]) => [id, lbl]);
+    const key = store.get("ai_key", "");
+    if(key){
+      const wait = addMsg("bot", "Mengetik…");
+      try {
+        const sys = "Kamu adalah Asisten SatSet, asisten ramah berbahasa Indonesia di aplikasi web utilitas file SatSet (fitur: WA HD/Anti-Pecah, Chat WA Tanpa Simpan, Buat Invoice PDF, Kompres/Ubah Format/Hapus BG/Pas Foto/Grid/Kamera Timestamp, Edit/Gabung/Pisah/Kompres/Scan PDF, OCR, Potong Video, MP4 ke MP3, QR, TTD, IPK, Password). Jawab singkat, jelas, dan langsung ke inti (maks 4 kalimat).";
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key), {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({system_instruction:{parts:[{text:sys}]}, contents:[{role:"user", parts:[{text:q}]}]})
+        });
+        const j = await r.json();
+        const ans = j?.candidates?.[0]?.content?.parts?.map(p => p.text).join("").trim();
+        wait.remove();
+        if(ans) return addMsg("bot", ans, acts);
+        throw new Error(j?.error?.message || "Respons kosong");
+      } catch(err){
+        wait.remove();
+        addMsg("bot", (hits[0] ? hits[0][2] : "Koneksi Gemini gagal (" + (err.message || "cek API key") + "). Coba ketik nama alat yang kamu cari."), acts);
+        return;
+      }
+    }
+    if(hits.length){
+      const txt = hits.length === 1 ? hits[0][2] : "Ini beberapa alat SatSet yang cocok dengan kebutuhanmu:";
+      return addMsg("bot", txt, acts);
+    }
+    addMsg("bot", "Halo! Ceritakan kebutuhanmu (mis. 'upload WA anti pecah', 'buat invoice', 'chat WA tanpa simpan', 'gabung PDF', atau 'hapus background'), nanti saya langsung bukakan alatnya. Untuk obrolan AI bebas, ketuk ikon ⚙️ di atas untuk memasukkan Gemini API Key gratis.", [["wa-hd","WA HD"],["wa-direct","Chat WA"],["invoice","Buat Invoice"]]);
+  }
+  const send = q => { q = q.trim(); if(!q) return; addMsg("usr", q); inp.value = ""; reply(q); };
+  bub.onclick = () => {
+    pan.classList.toggle("hide");
+    if(!pan.classList.contains("hide") && !msgs.children.length){
+      addMsg("bot", "Halo! Saya Asisten SatSet. Mau olah foto/video, bikin invoice, kirim WA tanpa simpan nomor, atau cari alat tertentu?", [["wa-hd","WA HD / Anti-Pecah"],["wa-direct","Chat WA"],["invoice","Buat Invoice"]]);
+    }
+  };
+  $("#aiclose").onclick = () => pan.classList.add("hide");
+  $("#aiscfgbtn").onclick = () => cfg.classList.toggle("hide");
+  $("#aikeysave").onclick = () => { store.set("ai_key", $("#aikey").value.trim()); syncKey(); cfg.classList.add("hide"); addMsg("bot", store.get("ai_key", "") ? "Gemini API Key tersimpan di HP-mu. Sekarang kamu bisa tanya bebas!" : "Mode lokal aktif."); };
+  $("#aikeydel").onclick = () => { store.set("ai_key", ""); syncKey(); cfg.classList.add("hide"); addMsg("bot", "API Key dihapus. Kembali ke mode lokal."); };
+  $("#aichips").onclick = e => { const b = e.target.closest("[data-q]"); if(b) send(b.dataset.q); };
+  $("#aiform").onsubmit = e => { e.preventDefault(); send(inp.value); };
+  syncKey();
+})();
 
 route();
 }
