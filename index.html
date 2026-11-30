@@ -267,7 +267,8 @@ const P = {
   video:"M3 6h12v12H3zM15 10l6-3v10l-6-3", camera:"M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", scan:"M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10", ocr:"M4 6h16M4 10h11M4 14h16M4 18h9",
   id:"M4 5h16v14H4zM9 8a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5.5 16.5c.6-1.8 2-2.7 3.5-2.7s2.9.9 3.5 2.7M14 9h4M14 13h4", stamp:"M5 20h14M6 16h12l-1-4H7zM10 12V8a2 2 0 1 1 4 0v4", frame:"M4 4h16v16H4zM4 9h16M9 4v5M15 4v5",
   count:"M4 7h4M6 5v4M4 17h4M14 6h6M14 12h6M14 18h6", edit:"M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
-  cut:"M12 3c-3 0-5 2.5-5 5.5S9 13 9 15v1h6v-1c0-2 2-3.5 2-6.5S15 3 12 3zM9 19h6M10 22h4", sheet:"M4 4h16v16H4zM4 10h16M4 15h16M10 4v16", slide:"M3 4h18v12H3zM12 16v4M8 20h8"
+  cut:"M12 3c-3 0-5 2.5-5 5.5S9 13 9 15v1h6v-1c0-2 2-3.5 2-6.5S15 3 12 3zM9 19h6M10 22h4", sheet:"M4 4h16v16H4zM4 10h16M4 15h16M10 4v16", slide:"M3 4h18v12H3zM12 16v4M8 20h8",
+  wa:"M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3zM8 10v4m2-4v4m-2-2h2m3-2v4h1.2a2 2 0 0 0 0-4z"
 };
 const svg = k => `<svg viewBox="0 0 24 24"><path d="${P[k]}"/></svg>`;
 const chev = '<svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -288,6 +289,7 @@ const PAGES = (label, ph, show) => ({name:"pages", label, type:"text", ph, show}
 // ---------- daftar alat
 const TOOLS = [
   // UNDUH
+  {id:"wa-hd-v", tab:"unduh", title:"WA HD / Anti-Pecah", sub:"Optimalkan video & foto biar tajam saat upload WA", icon:"wa", color:"#25d366", link:"wa-hd"},
   {id:"potong-video", tab:"unduh", title:"Potong & Kompres Video", sub:"Ambil bagian video, kecilkan ukuran file", icon:"video", color:"#ff9500", custom:"vcut"},
   {id:"foto-dari-video", tab:"unduh", title:"Ambil Foto dari Video", sub:"Simpan momen terbaik jadi foto penuh", icon:"frame", color:"#34c759", custom:"vframe"},
   {id:"mp4-mp3", tab:"unduh", title:"Ubah MP4 ke MP3", sub:"Ambil audio dari file video", icon:"music", color:"#ff2d55",
@@ -295,6 +297,7 @@ const TOOLS = [
    note:"Diproses langsung di HP. Cocok untuk video sampai ±15 menit."},
 
   // GAMBAR
+  {id:"wa-hd", tab:"gambar", title:"WA HD / Anti-Pecah", sub:"Peng-HD & kompres pintar agar upload WA tidak pecah", icon:"wa", color:"#25d366", custom:"wahd"},
   {id:"kamera-timestamp", tab:"gambar", title:"Kamera Timestamp", sub:"Foto dengan jam akurat, tanggal, alamat & GPS", icon:"camera", color:"#ff9500", custom:"tscam"},
   {id:"kompres-foto", tab:"gambar", title:"Kompres Foto", sub:"Perkecil ukuran file tanpa terlihat beda", icon:"compress", color:"#34c759",
    accept:IMG, multi:true, client:"compress", fields:[
@@ -769,6 +772,211 @@ const CLIENT = {
 
 // ---------- ALAT KHUSUS
 const CUSTOM = {
+  // ---------- WA HD / ANTI-PECAH: optimalkan foto & video agar tidak burik saat upload WhatsApp
+  wahd:{
+    html:() => `<div class="group">${segHTML("wamode", [["photo","Foto WA"],["video","Video WA"]], "photo")}</div>
+      <div id="waimgbox">
+        <div class="hdr">Foto</div>
+        <div class="group"><label class="drop" id="wadrop"><b>Pilih Foto</b><span>JPG, PNG, HEIC, WEBP · bisa pilih banyak sekaligus</span>
+          <input type="file" id="wafile" accept="image/*,.heic,.heif" multiple hidden></label></div>
+        <div id="walist"></div>
+        <div class="hdr">Tujuan upload WhatsApp</div>
+        <div class="group">${segHTML("wapreset", [["status","Status WA"],["hd","Chat HD"],["chat","Chat Standar"],["dp","Foto Profil"]], "status")}</div>
+        <p class="foot" id="waspec"></p>
+        <div class="hdr">Penajaman (Peng-HD)</div>
+        <div class="group">${segHTML("washarp", [["0","Normal"],["0.45","Halus"],["0.85","Tajam"],["1.25","Ekstra HD"]], "0.45")}</div>
+        <div class="hdr">Kejernihan warna</div>
+        <div class="group">${segHTML("waclar", [["0","Asli"],["1","Jernih (+kontras)"]], "1")}</div>
+        <div class="hdr">Kompresi anti-pecah</div>
+        <div class="group">${segHTML("wacomp", [["auto","Otomatis (aman WA)"],["max","Kualitas maks (94%)"]], "auto")}</div>
+        <button class="btn" id="wago" type="button" disabled>Optimalkan Foto WA</button>
+      </div>
+      <div id="wavidbox" class="hide">
+        <div class="hdr">Video</div>
+        <div class="group"><label class="drop"><b>Pilih Video</b><span>MP4, MOV dari galeri atau kamera</span>
+          <input type="file" id="wavfile" accept="video/*" hidden></label></div>
+        <div id="waved" class="hide">
+          <div class="group" style="margin-top:12px;background:#000"><video id="wavv" controls playsinline webkit-playsinline style="display:block;width:100%;max-height:55vh"></video></div>
+          <p class="foot" id="wavinfo"></p>
+          <div class="hdr">Tujuan upload WhatsApp</div>
+          <div class="group">${segHTML("wavpre", [["status","Status 1080p"],["status720","Status 720p"],["chat","Chat HD"]], "status")}</div>
+          <p class="foot" id="wavspec"></p>
+          <div class="hdr">Durasi diambil</div>
+          <div class="group">${segHTML("wavdur", [["full","Penuh"],["30","30 dtk awal"],["60","60 dtk awal"]], "30")}</div>
+          <div class="hdr">Kejernihan video</div>
+          <div class="group">${segHTML("wavclar", [["0","Asli"],["1","Jernih (+kontras)"]], "1")}</div>
+          <div class="hdr">Suara</div>
+          <div class="group">${segHTML("wavsnd", [["1","Dengan suara"],["0","Tanpa suara"]], "1")}</div>
+          <button class="btn" id="wavgo" type="button">Optimalkan Video WA</button>
+        </div>
+      </div>
+      <div class="prog" id="bar"><i></i></div><div class="toast" id="msg"></div><div id="out"></div>
+      <p class="foot">Diproses langsung di HP-mu. Resolusi, ketajaman, dan ukuran file disesuaikan dengan batas kompresi WhatsApp agar tidak dikompres ulang secara kasar.</p>`,
+    bind(){
+      const root = $("#main"), m = $("#msg");
+      const val = n => segVal(root, n);
+      const WAPRE = {
+        status:{label:"Status WA", max:1920, min:1080, limKB:480, qHi:.94, qLo:.74, sq:false, tip:"Sisi panjang maks 1920px, target ≤480 KB agar Status WA tidak dikompres kasar."},
+        hd:{label:"Chat HD", max:2560, min:1280, limKB:1800, qHi:.95, qLo:.78, sq:false, tip:"Sisi panjang maks 2560px, target ≤1,8 MB. Aktifkan ikon HD saat mengirim di chat WhatsApp."},
+        chat:{label:"Chat Standar", max:1600, min:1080, limKB:350, qHi:.93, qLo:.72, sq:false, tip:"Sisi panjang maks 1600px, target ≤350 KB — pas di batas standar WhatsApp supaya tetap tajam."},
+        dp:{label:"Foto Profil", max:1080, min:640, limKB:280, qHi:.94, qLo:.75, sq:true, tip:"Potong tengah 1:1 (1080×1080px), target ≤280 KB agar foto profil tetap jernih."}
+      };
+      const WAVPRE = {
+        status:{label:"Status WA 1080p", res:1080, maxMB:14.5, maxBps:5500000, tip:"1080p target ≤14,5 MB — bitrate dihitung otomatis agar lolos batas kompresi Status WA."},
+        status720:{label:"Status WA 720p", res:720, maxMB:11.5, maxBps:3500000, tip:"720p stabil target ≤11,5 MB — paling aman dan mulus di semua HP."},
+        chat:{label:"Chat HD 1080p", res:1080, maxMB:28, maxBps:8000000, tip:"1080p bitrate tinggi (≤28 MB). Aktifkan tombol HD saat mengirim di chat WhatsApp."}
+      };
+      let waFiles = [], wavUrl = null, wavName = "video", wavSize = 0, wavDur = 0;
+
+      function syncSpec(){
+        const isVid = val("wamode") === "video";
+        $("#waimgbox").classList.toggle("hide", isVid);
+        $("#wavidbox").classList.toggle("hide", !isVid);
+        const p = WAPRE[val("wapreset")] || WAPRE.status;
+        $("#waspec").textContent = p.tip;
+        const vp = WAVPRE[val("wavpre")] || WAVPRE.status;
+        $("#wavspec").textContent = vp.tip;
+      }
+      bindSegs(root, syncSpec);
+      syncSpec();
+
+      function renderWaFiles(){
+        const box = $("#walist");
+        $("#wago").disabled = !waFiles.length;
+        if(!waFiles.length){ box.innerHTML = ""; return; }
+        box.innerHTML = `<div class="hdr">${waFiles.length} foto dipilih</div><div class="group">${waFiles.map((f, i) => `
+          <div class="cell"><div class="tn" data-i="${i}">${esc(extOf(f.name).toUpperCase().slice(0, 4))}</div>
+          <div class="grow"><div class="name">${esc(f.name)}</div><small>${kb(f.size)}</small></div>
+          <button class="mini red" data-rm="${i}" type="button" aria-label="Hapus">✕</button></div>`).join("")}</div>`;
+        box.querySelectorAll(".tn").forEach(el => { const f = waFiles[+el.dataset.i]; if(f && f.type.startsWith("image/")){
+          const im = new Image(); im.className = "tn"; im.alt = ""; im.src = URL.createObjectURL(f); im.onerror = () => im.replaceWith(el); el.replaceWith(im); } });
+        box.onclick = e => { const b = e.target.closest("[data-rm]"); if(!b) return; waFiles.splice(+b.dataset.rm, 1); renderWaFiles(); };
+      }
+      const addWaFiles = list => {
+        const bad = list.filter(f => f.size > 200 * 1048576);
+        if(bad.length) toast(m, "err", "File lebih dari 200 MB dilewati.");
+        waFiles = waFiles.concat(list.filter(f => f.size <= 200 * 1048576));
+        renderWaFiles();
+      };
+      $("#wafile").onchange = e => { addWaFiles([...e.target.files]); e.target.value = ""; };
+      const wadrop = $("#wadrop");
+      ["dragover","dragenter"].forEach(ev => wadrop.addEventListener(ev, e => { e.preventDefault(); wadrop.classList.add("over"); }));
+      ["dragleave","drop"].forEach(ev => wadrop.addEventListener(ev, e => { e.preventDefault(); wadrop.classList.remove("over"); }));
+      wadrop.addEventListener("drop", e => addWaFiles([...e.dataTransfer.files]));
+
+      async function optimizePhoto(file){
+        const p = WAPRE[val("wapreset")] || WAPRE.status;
+        const sharp = parseFloat(val("washarp")) || 0;
+        const clar = val("waclar") === "1";
+        const autoComp = val("wacomp") === "auto";
+        const src = await imgOf(file);
+        const sw = src.width, sh = src.height;
+        let sx = 0, sy = 0, sW = sw, sH = sh, tw = sw, th = sh;
+        if(p.sq){
+          const side = Math.min(sw, sh);
+          sx = Math.round((sw - side) / 2); sy = Math.round((sh - side) / 2); sW = sH = side;
+          tw = th = side > p.max ? p.max : side < p.min ? Math.min(p.min, Math.round(side * 2)) : side;
+        } else {
+          const longSide = Math.max(sw, sh);
+          if(longSide > p.max){ const k = p.max / longSide; tw = Math.round(sw * k); th = Math.round(sh * k); }
+          else if(longSide < p.min){ const k = Math.min(2, p.min / longSide); tw = Math.round(sw * k); th = Math.round(sh * k); }
+        }
+        // gambar bertahap agar tidak bergerigi saat diperkecil jauh atau diperbesar
+        let cur = src, cw = sW, ch = sH, ox = sx, oy = sy;
+        while(cw > tw * 2 && ch > th * 2){
+          const tmp = document.createElement("canvas"); tmp.width = Math.round(cw / 2); tmp.height = Math.round(ch / 2);
+          const tg = tmp.getContext("2d"); tg.imageSmoothingQuality = "high"; tg.drawImage(cur, ox, oy, cw, ch, 0, 0, tmp.width, tmp.height);
+          cur = tmp; cw = tmp.width; ch = tmp.height; ox = 0; oy = 0;
+        }
+        const c = document.createElement("canvas"); c.width = Math.max(1, tw); c.height = Math.max(1, th);
+        const g = c.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+        g.imageSmoothingQuality = "high";
+        if(clar) try { g.filter = "contrast(1.06) saturate(1.07)"; } catch {}
+        g.drawImage(cur, ox, oy, cw, ch, 0, 0, c.width, c.height);
+        g.filter = "none";
+        if(sharp > 0) sharpen(c, sharp);
+
+        let blob;
+        if(!autoComp){
+          blob = await canvasBlob(c, "image/jpeg", .94);
+        } else {
+          const lim = p.limKB * 1000;
+          blob = await canvasBlob(c, "image/jpeg", p.qHi);
+          if(blob.size > lim){
+            let lo = p.qLo, hi = p.qHi, best = null;
+            for(let i = 0; i < 7; i++){
+              const mid = (lo + hi) / 2, b = await canvasBlob(c, "image/jpeg", mid);
+              if(b.size <= lim){ best = b; lo = mid; } else hi = mid;
+            }
+            blob = best || await canvasBlob(c, "image/jpeg", p.qLo);
+          }
+        }
+        return {blob, name:`SatSet_${stem(file.name)}_WA_${val("wapreset")}.jpg`, before:file.size, w:c.width, h:c.height};
+      }
+
+      $("#wago").onclick = async () => {
+        if(!waFiles.length) return;
+        const btn = $("#wago"); btn.disabled = true; results.length = 0; $("#out").innerHTML = "";
+        prog($("#bar"), 0);
+        let ok = 0, fail = 0, lastErr = "";
+        for(let i = 0; i < waFiles.length; i++){
+          toast(m, "info", waFiles.length > 1 ? `Mengoptimalkan foto ${i + 1} dari ${waFiles.length}…` : "Mengoptimalkan & menajamkan foto…");
+          try {
+            const r = await optimizePhoto(waFiles[i]);
+            addResult(r.blob, r.name, r.before);
+            ok++;
+          } catch(e){ fail++; lastErr = netErr(e); }
+          prog($("#bar"), Math.round((i + 1) / waFiles.length * 100));
+        }
+        btn.disabled = false; prog($("#bar"), null);
+        if(!fail) toast(m, "ok", ok > 1 ? `Selesai: ${ok} foto siap upload WA tanpa pecah. Ketuk Simpan.` : "Foto siap upload WA tanpa pecah. Ketuk Simpan.");
+        else toast(m, "err", (ok ? `${ok} berhasil, ${fail} gagal. ` : "") + lastErr);
+      };
+
+      // --- Video WA
+      const wavv = $("#wavv");
+      $("#wavfile").onchange = e => {
+        const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+        if(wavUrl) URL.revokeObjectURL(wavUrl);
+        wavUrl = URL.createObjectURL(f); wavName = stem(f.name); wavSize = f.size;
+        wavv.src = wavUrl; $("#waved").classList.remove("hide");
+        results.length = 0; $("#out").innerHTML = ""; hideToast(m);
+      };
+      wavv.onloadedmetadata = () => {
+        wavDur = wavv.duration || 0;
+        const mins = Math.floor(wavDur / 60), secs = Math.round(wavDur % 60);
+        $("#wavinfo").textContent = `Asli: ${wavv.videoWidth}×${wavv.videoHeight} · ${mins}:${String(secs).padStart(2, "0")} · ${kb(wavSize)}`;
+      };
+      $("#wavgo").onclick = async () => {
+        if(!wavUrl) return;
+        const btn = $("#wavgo"); btn.disabled = true; wavv.pause();
+        results.length = 0; $("#out").innerHTML = ""; prog($("#bar"), 0);
+        try {
+          const vp = WAVPRE[val("wavpre")] || WAVPRE.status;
+          const v = await loadVideo(wavUrl);
+          const durOpt = val("wavdur"), maxLen = durOpt === "full" ? (v.duration || wavDur || 1) : Math.min(v.duration || wavDur || 1, +durOpt);
+          const shortSide = Math.min(v.videoWidth, v.videoHeight);
+          const k = shortSide > vp.res ? vp.res / shortSide : 1;
+          const c = document.createElement("canvas");
+          c.width = Math.max(2, Math.round(v.videoWidth * k / 2) * 2);
+          c.height = Math.max(2, Math.round(v.videoHeight * k / 2) * 2);
+          const x = c.getContext("2d"), clar = val("wavclar") === "1";
+          const bps = Math.min(vp.maxBps, Math.max(900000, Math.floor((vp.maxMB * 8 * 1e6) / Math.max(1, maxLen) * .88)));
+          toast(m, "info", `Mengoptimalkan video ${Math.round(maxLen)} dtk (${c.width}×${c.height})… biarkan layar menyala.`);
+          const blob = await recordVideo(c, () => {
+            if(clar) try { x.filter = "contrast(1.06) saturate(1.08)"; } catch {}
+            x.drawImage(v, 0, 0, c.width, c.height);
+            if(clar) x.filter = "none";
+          }, {video:v, start:0, dur:maxLen, audio:val("wavsnd") === "1", bps, onProg:p => prog($("#bar"), Math.round(p * 100))});
+          addResult(blob, `SatSet_${wavName}_WA_${val("wavpre")}.${REC_EXT}`, wavSize);
+          toast(m, "ok", `Selesai (${c.width}×${c.height}, ${kb(blob.size)}). Ketuk Simpan → Simpan Video.`);
+        } catch(err){ toast(m, "err", netErr(err)); }
+        finally { btn.disabled = false; prog($("#bar"), null); }
+      };
+    }
+  },
+
   words:{
     html:() => `<div class="hdr">Teks</div><div class="group"><textarea id="tx" placeholder="Tempel atau ketik teks di sini…">${esc(store.get("words", ""))}</textarea></div>
       <div class="hdr">Statistik</div><div class="group stats" id="st"></div>
