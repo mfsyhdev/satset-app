@@ -246,6 +246,14 @@ html,body,*{
   -webkit-user-select:none;
   user-select:none;
   -webkit-touch-callout:none;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{
+  display:none;
+  width:0;
+  height:0;
+  background:transparent;
 }
 input,textarea,[contenteditable="true"],[contenteditable="plaintext-only"]{
   -webkit-user-select:text;
@@ -402,6 +410,42 @@ button.cell:active,a.cell:active{background:light-dark(rgba(28,126,240,.06),rgba
 @keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,59,48,.42)}50%{box-shadow:0 0 0 8px rgba(255,59,48,0)}}
 .view{animation:push .22s var(--ease-fluid)}
 @keyframes push{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Animasi logo SatSet & gelombang naik-turun teks SATSET (GPU transform-only, ringan) */
+h1 .logo{
+  border-radius:9px;
+  box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 32%,transparent);
+  animation:logo-float 2.8s ease-in-out infinite;
+  will-change:transform;
+}
+h1 .logo .lbolt{transform-origin:50px 50px;animation:bolt-pulse 2.8s ease-in-out infinite}
+h1 .logo .lshine{animation:logo-shine 3.6s ease-in-out infinite}
+.satword{display:inline-flex;align-items:baseline}
+.satword span{
+  display:inline-block;
+  animation:sat-wave 2.2s ease-in-out infinite;
+  will-change:transform;
+}
+@keyframes logo-float{
+  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+  50%{transform:translate3d(0,-3.5px,0) rotate(-3deg)}
+}
+@keyframes bolt-pulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.07)}
+}
+@keyframes logo-shine{
+  0%,58%{transform:translateX(-130px) skewX(-22deg)}
+  100%{transform:translateX(150px) skewX(-22deg)}
+}
+@keyframes sat-wave{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(0,-4px,0)}
+}
+details.setupcard>summary{list-style:none;cursor:pointer}
+details.setupcard>summary::-webkit-details-marker{display:none}
+details.setupcard>summary .chev{transition:transform .22s var(--ease-fluid)}
+details.setupcard[open]>summary .chev{transform:rotate(90deg)}
+details.setupcard .setupbody{padding:0 12px 14px;border-top:.5px solid var(--sep)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (prefers-reduced-motion:reduce){#splash .bolt{fill-opacity:1;stroke-dashoffset:0}}
 </style>
@@ -521,11 +565,10 @@ const PAGES = (label, ph, show) => ({name:"pages", label, type:"text", ph, show}
 
 // ---------- daftar alat
 const TOOLS = [
-  // UNDUH
-  {id:"wa-hd-v", tab:"unduh", title:"WA HD / Anti-Pecah", sub:"Optimalkan video & foto biar tajam saat upload WA", icon:"wa", color:"#25d366", link:"wa-hd"},
-  {id:"potong-video", tab:"unduh", title:"Potong & Kompres Video", sub:"Ambil bagian video, kecilkan ukuran file", icon:"video", color:"#ff9500", custom:"vcut"},
-  {id:"foto-dari-video", tab:"unduh", title:"Ambil Foto dari Video", sub:"Simpan momen terbaik jadi foto penuh", icon:"frame", color:"#34c759", custom:"vframe"},
-  {id:"mp4-mp3", tab:"unduh", title:"Ubah MP4 ke MP3", sub:"Ambil audio dari file video", icon:"music", color:"#ff2d55",
+  // VIDEO & AUDIO (ditempatkan di tab Gambar & Alat agar tab Unduh bersih)
+  {id:"foto-dari-video", tab:"gambar", title:"Ambil Foto dari Video", sub:"Simpan momen terbaik jadi foto penuh", icon:"frame", color:"#34c759", custom:"vframe"},
+  {id:"potong-video", tab:"alat", title:"Potong & Kompres Video", sub:"Ambil bagian video, kecilkan ukuran file", icon:"video", color:"#ff9500", custom:"vcut"},
+  {id:"mp4-mp3", tab:"alat", title:"Ubah MP4 ke MP3", sub:"Ambil audio dari file video", icon:"music", color:"#ff2d55",
    accept:"video/*,audio/*", multi:true, api:"/api/convert", batch:true, fields:[BR],
    note:"Diproses langsung di HP. Cocok untuk video sampai ±15 menit."},
 
@@ -702,9 +745,10 @@ function listHTML(tab){
 function renderTab(id){
   const T = TABS.find(t => t.id === id);
   $("#back").classList.add("hide"); $("#navT").textContent = T.title; $("#nav").classList.add("hide"); $("#main").classList.add("root");
-  const logo = id === "unduh" ? `<svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#007aff"/><path d="M74 16H38L24 52h30L26 84h36l14-34H46z" fill="#fff"/></svg>` : "";
-  let html = `<div><div class="titlerow"><h1>${logo}${esc(T.title)}</h1>${themeBtn()}</div><p class="lead">${esc(T.lead)}</p>`;
-  if(id === "unduh") html += downloaderHTML() + `<div class="hdr">Alat video & audio</div>` + listHTML("unduh") + howHTML();
+  const logo = id === "unduh" ? `<svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="lgc"><rect width="100" height="100" rx="23"/></clipPath></defs><rect width="100" height="100" rx="23" fill="var(--blue)"/><path class="lbolt" d="M74 16H38L24 52h30L26 84h36l14-34H46z" fill="#fff"/><g clip-path="url(#lgc)"><rect class="lshine" x="0" y="-20" width="26" height="140" fill="#fff" opacity=".32"/></g></svg>` : "";
+  const titleHtml = id === "unduh" ? `<span class="satword" aria-label="SATSET">${[..."SATSET"].map((ch, i) => `<span style="animation-delay:${(i * 0.12).toFixed(2)}s">${ch}</span>`).join("")}</span>` : esc(T.title);
+  let html = `<div><div class="titlerow"><h1>${logo}${titleHtml}</h1>${themeBtn()}</div><p class="lead">${esc(T.lead)}</p>`;
+  if(id === "unduh") html += downloaderHTML() + howHTML();
   else html += `<div class="hdr">Pilih alat</div>` + listHTML(id);
   html += `<p class="legal">© ${new Date().getFullYear()} SatSet · by Muhammad Alfiansyah<br>Unduh hanya konten milikmu atau yang kamu punya izin.</p></div>`;
   $("#main").innerHTML = html;
@@ -734,25 +778,28 @@ function downloaderHTML(){
   <div id="dlbox" class="hide"><div class="hdr">Perintah yang dijalankan</div>
     <div class="group"><div class="field"><code id="dlcmd" style="flex:1;font-size:13px;overflow-wrap:anywhere"></code><button class="pill" id="dlcopy" type="button">Salin</button></div></div>
     <p class="foot">Kalau ada yang macet, tempel perintah ini di a-Shell lalu Enter. Hasilnya ada di app <b>File → Di iPhone Saya → a-Shell</b>, lalu Bagikan → <b>Simpan Video</b>.</p></div>
-  <div class="hdr">Persiapan (sekali saja)</div>
-  <div class="group">
-    <div class="cell ic"><div class="icon" style="background:#5856d6">1</div><div class="grow">Install <b>a-Shell</b> (gratis)<small>Aplikasi terminal di App Store</small></div></div>
-    <div class="cell ic"><div class="icon" style="background:#007aff">2</div><div class="grow">Di a-Shell, jalankan perintah pasang yt-dlp<small>Ulangi sebulan sekali agar tetap bisa download</small></div></div>
-    <div class="cell ic"><div class="icon" style="background:#ff9500">3</div><div class="grow">Matikan <b>Tanda Baca Cerdas</b><small>Pengaturan → Umum → Papan Ketik</small></div></div>
-    <div class="cell ic"><div class="icon" style="background:#34c759">4</div><div class="grow">Buat pintasan <b>SatSet Simpan</b><small>Supaya video langsung masuk Galeri (lihat di bawah)</small></div></div>
-  </div>
-  <details class="group" style="margin-top:12px;padding:12px 16px"><summary style="cursor:pointer;color:var(--blue);font-weight:600">Cara membuat pintasan "SatSet Simpan"</summary>
-    <ol style="margin:10px 0 0 18px;font-size:15px;line-height:1.5;color:var(--ink)">
-      <li>Buka app <b>Pintasan</b> → <b>+</b> → beri nama persis <b>SatSet Simpan</b>.</li>
-      <li>Tambah Tindakan → <b>Ambil Papan Klip</b> (Get Clipboard).</li>
-      <li>Tambah Tindakan → <b>a-Shell</b> → <b>Execute Command</b>. Di kolom perintah ketik 2 baris:<br><code style="font-size:13px">rm -f ~/Documents/satset.mp4</code><br><code style="font-size:13px">yt-dlp -f b -P ~/Documents -o satset.mp4</code> lalu <b>spasi</b>, lalu ketuk variabel <b>Papan Klip</b>. Papan Klip harus berada di <b>paling akhir</b> baris kedua.</li>
-      <li>Tambah Tindakan → <b>a-Shell</b> → <b>Get File</b> → isi <b>satset.mp4</b></li>
-      <li>Tambah Tindakan → <b>Simpan ke Album Foto</b> → Terbaru. Ketuk Selesai.</li>
-    </ol>
-    <p class="foot" style="margin:8px 0 0">Pintasan ini tidak perlu "Input Pintasan" dan tidak perlu muncul di menu Bagikan. SatSet menyalin link-nya ke papan klip, lalu menjalankan pintasan ini.</p></details>
-  <div class="group" style="margin-top:12px"><div class="field"><code style="flex:1;font-size:14px;overflow-wrap:anywhere">${YTCMD}</code><button class="pill" id="cpcmd" type="button">Salin</button></div></div>
-  <a class="btn sec" href="https://apps.apple.com/app/id1473805438" target="_blank" rel="noopener">Buka a-Shell di App Store</a>
-  <p class="foot">Download berjalan di iPhone-mu sendiri lewat a-Shell, tanpa server. Gunakan hanya untuk video milikmu atau yang sudah kamu dapat izinnya.</p>`;
+  <details class="group setupcard" style="margin-top:14px">
+    <summary class="cell ic"><div class="icon" style="background:#5856d6">${svg("tool")}</div><div class="grow">Panduan Persiapan<small>Sekali saja: a-Shell, yt-dlp &amp; pintasan Simpan</small></div>${chev}</summary>
+    <div class="setupbody">
+      <div class="cell ic" style="padding-left:4px;padding-right:4px"><div class="icon" style="background:#5856d6">1</div><div class="grow">Install <b>a-Shell</b> (gratis)<small>Aplikasi terminal di App Store</small></div></div>
+      <div class="cell ic" style="padding-left:4px;padding-right:4px"><div class="icon" style="background:#007aff">2</div><div class="grow">Di a-Shell, jalankan perintah pasang yt-dlp<small>Ulangi sebulan sekali agar tetap bisa download</small></div></div>
+      <div class="cell ic" style="padding-left:4px;padding-right:4px"><div class="icon" style="background:#ff9500">3</div><div class="grow">Matikan <b>Tanda Baca Cerdas</b><small>Pengaturan → Umum → Papan Ketik</small></div></div>
+      <div class="cell ic" style="padding-left:4px;padding-right:4px"><div class="icon" style="background:#34c759">4</div><div class="grow">Buat pintasan <b>SatSet Simpan</b><small>Supaya video langsung masuk Galeri (lihat di bawah)</small></div></div>
+      <details style="margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--card2)"><summary style="cursor:pointer;color:var(--blue);font-weight:600;font-size:15px">Cara membuat pintasan "SatSet Simpan"</summary>
+        <ol style="margin:10px 0 0 18px;font-size:14px;line-height:1.5;color:var(--ink)">
+          <li>Buka app <b>Pintasan</b> → <b>+</b> → beri nama persis <b>SatSet Simpan</b>.</li>
+          <li>Tambah Tindakan → <b>Ambil Papan Klip</b> (Get Clipboard).</li>
+          <li>Tambah Tindakan → <b>a-Shell</b> → <b>Execute Command</b>. Di kolom perintah ketik 2 baris:<br><code style="font-size:12px">rm -f ~/Documents/satset.mp4</code><br><code style="font-size:12px">yt-dlp -f b -P ~/Documents -o satset.mp4</code> lalu <b>spasi</b>, lalu ketuk variabel <b>Papan Klip</b>. Papan Klip harus berada di <b>paling akhir</b> baris kedua.</li>
+          <li>Tambah Tindakan → <b>a-Shell</b> → <b>Get File</b> → isi <b>satset.mp4</b></li>
+          <li>Tambah Tindakan → <b>Simpan ke Album Foto</b> → Terbaru. Ketuk Selesai.</li>
+        </ol>
+        <p class="foot" style="margin:8px 0 0">Pintasan ini tidak perlu "Input Pintasan" dan tidak perlu muncul di menu Bagikan. SatSet menyalin link-nya ke papan klip, lalu menjalankan pintasan ini.</p>
+      </details>
+      <div class="field" style="margin-top:10px;padding:6px 6px 6px 12px;border-radius:14px;background:var(--card2)"><code style="flex:1;font-size:13px;overflow-wrap:anywhere">${YTCMD}</code><button class="pill" id="cpcmd" type="button">Salin</button></div>
+      <a class="btn sec" style="margin-top:10px" href="https://apps.apple.com/app/id1473805438" target="_blank" rel="noopener">Buka a-Shell di App Store</a>
+      <p class="foot" style="margin:8px 4px 0">Download berjalan di iPhone-mu sendiri lewat a-Shell, tanpa server. Gunakan hanya untuk video milikmu atau yang sudah kamu dapat izinnya.</p>
+    </div>
+  </details>`;
 }
 function howHTML(){ return ""; }
 function bindDownloader(){
